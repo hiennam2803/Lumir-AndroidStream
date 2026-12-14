@@ -1,0 +1,91 @@
+/* LUMIR · tokens.css — design tokens dùng chung cho cửa sổ chính (index.html) và cửa sổ điện thoại (phone.html).
+   Đây là NGUỒN DUY NHẤT của màu/bo góc/đổ bóng/chuyển động: đổi ở đây thì cả hai cửa sổ đổi theo.
+   Tên biến giữ nguyên như trước (--bg, --s1, --ac ...) vì JS và các file CSS khác đang dùng chúng.
+
+   Quy tắc dùng màu:
+   - Bề mặt sáng dần: --bg (nền) < --s1 (thẻ) < --s2 (nút/ô nhập) < --s3 (hover/nâng).
+   - Chữ: --tx (chính) · --tx2 (phụ, đạt 4.5:1) · --tx3 (nhãn rất nhỏ/chú thích, đạt 4.5:1 trên --bg/--s1).
+   - --ac (teal) = hành động chính + trạng thái "đang kết nối tốt"; --ac2 (xanh dương) = đang chọn/đang xử lý;
+     --warn (hổ phách) = cần người dùng làm gì đó; --err (san hô) = lỗi. */
+:root{
+  color-scheme:dark;
+  /* Than chì trung tính: bề mặt phẳng, mỗi lớp sáng hơn một nấc, viền mảnh thay cho bóng */
+  --out:#0A0B0E;
+  --bg:#111318;
+  --s1:#171A20;
+  --s2:#1E222A;
+  --s3:#262B34;
+  --hv:#262B34;
+  --sel:#1A2331;
+  --bd:#2A2F38;
+  --bh:#3C4350;
+  --tx:#E8EBF0;
+  --tx2:#9BA4B0;
+  --tx3:#8791A0;
+  /* Một màu nhấn xanh dương cho hành động/đang chọn; xanh lá riêng cho "đã kết nối" */
+  --ac:#5B9BFF;
+  --achv:#7DB0FF;
+  --onac:#06142B;
+  --ac2:#8DB8FF;
+  --ok:#3DD598;
+  --err:#F5897C;
+  --warn:#E8B84A;
+  --scrim:rgba(5,6,9,.6);
+  /* Các token trang trí giữ lại cho tương thích nhưng ở dạng phẳng (không gradient/phát sáng) */
+  --prig:var(--ac);
+  --brand:var(--ac);
+  --glass:linear-gradient(transparent,transparent);
+  --edge:linear-gradient(var(--bd),var(--bd));
+  --hl:0 0 0 0 transparent;
+  --glow:transparent;
+  --glow2:transparent;
+  --sh1:0 1px 2px rgba(0,0,0,.3);
+  --sh2:0 12px 32px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04);
+  --ring:color-mix(in srgb,var(--ac) 70%,transparent);
+  --serif:Inter,"Segoe UI",system-ui,sans-serif;
+  --r:10px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --t:.15s cubic-bezier(.2,.7,.2,1);
+}
+[data-theme=light]{
+  color-scheme:light;
+  --out:#D9DCE1;
+  --bg:#F4F5F7;
+  --s1:#FFFFFF;
+  --s2:#F0F2F5;
+  --s3:#E6E9EE;
+  --hv:#E6E9EE;
+  --sel:#EEF4FF;
+  --bd:#E1E4E9;
+  --bh:#C3C9D2;
+  --tx:#12161C;
+  --tx2:#52606F;
+  --tx3:#5F6B7A;
+  --ac:#1F5FD6;
+  --achv:#174FB8;
+  --onac:#FFFFFF;
+  --ac2:#1F5FD6;
+  --ok:#13795B;
+  --err:#C4432F;
+  --warn:#9A6408;
+  --scrim:rgba(18,22,28,.4);
+  --sh1:0 1px 2px rgba(16,24,40,.08);
+  --sh2:0 12px 32px rgba(16,24,40,.18),0 0 0 1px rgba(16,24,40,.05);
+}
+
+/* Mọi cửa sổ: chữ mịn, số thẳng hàng (đồng hồ, bộ đếm, FPS không bị "nhảy" chiều rộng) */
+*{box-sizing:border-box;margin:0}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,select,input{font:inherit;color:inherit}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* Thanh cuộn mảnh, đồng nhất (chỉ dùng ::-webkit-scrollbar — nếu đặt scrollbar-width thì Chromium bỏ qua các luật này) */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border:3px solid transparent;background-clip:padding-box;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--bh);background-clip:padding-box;border:3px solid transparent}
+::-webkit-scrollbar-corner{background:transparent}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

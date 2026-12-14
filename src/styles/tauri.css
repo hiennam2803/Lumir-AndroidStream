@@ -1,10 +1,20 @@
 /* Chỉ áp dụng trong Tauri (class .tauri trên <html> do tauri-bridge.js thêm).
    Bản web cố định body 1024x720 giữa nền; trong app, body lấp đầy cửa sổ native. */
 html.tauri{display:block;background:transparent;overflow:hidden}
-html.tauri body{width:100vw;height:100vh;border-radius:10px;overflow:hidden}
+html.tauri body{width:100vw;height:100vh;border-radius:12px;overflow:hidden}
 html.tauri.max body{border-radius:0;border-color:transparent}
 /* Vùng kéo cửa sổ: thanh header */
 html.tauri header{-webkit-app-region:drag}
-/* Nút điều khiển cửa sổ do bridge thêm vào */
-html.tauri .wsep{width:1px;height:20px;background:var(--bd);margin:0 4px}
-html.tauri .btn.wc-x:hover{background:#d13b3b;border-color:#d13b3b;color:#fff}
+html.tauri .hr{align-self:stretch}
+
+/* Nút điều khiển cửa sổ (do bridge thêm vào cuối .hr): sát mép phải, cao bằng header, kiểu Windows */
+html.tauri .wsep{display:none}
+html.tauri .btn.wc{width:46px;height:100%;align-self:stretch;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--tx2)}
+html.tauri .btn.wc:hover{background:var(--s2);color:var(--tx)}
+html.tauri .btn.wc:active{transform:none;background:var(--s3)}
+html.tauri .btn.wc svg{width:14px;height:14px;stroke-width:1.5}
+html.tauri .btn.wc-x:hover{background:#D13B3B;color:#fff}
+html.tauri .btn.wc-x:active{background:#B32F2F}
+/* Phóng to ⇄ Thu lại: hai icon cùng có mặt, CSS chọn cái hiển thị theo trạng thái cửa sổ */
+html.tauri .wc-max .i-res,html.tauri.max .wc-max .i-max{display:none}
+html.tauri.max .wc-max .i-res{display:block}

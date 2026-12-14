@@ -435,7 +435,10 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape'&&Lumir.popups.closeTop()){e.preventDefault()}   /* Esc đóng popup mở sau cùng */
  else if(e.key==='Escape'&&full){e.preventDefault();setFull(false)}
 });
-if(win&&win.onResized)win.onResized(()=>requestAnimationFrame(fit)).catch(()=>{});
+/* Cửa sổ bị phóng to (Windows Snap…) → bỏ bo góc (CSS html.is-max) để không lộ góc trong suốt */
+const syncMax=()=>{if(win&&win.isMaximized)win.isMaximized().then(m=>document.documentElement.classList.toggle('is-max',!!m)).catch(()=>{})};
+if(win&&win.onResized)win.onResized(()=>{requestAnimationFrame(fit);syncMax()}).catch(()=>{});
+syncMax();
 new ResizeObserver(fit).observe($('#stage'));
 mq.addEventListener('change',applyTheme);
 /* Đổi ngôn ngữ / giao diện ở cửa sổ chính → cập nhật ngay ở đây */

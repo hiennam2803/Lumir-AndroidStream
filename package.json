@@ -12,7 +12,8 @@
     "tauri": "tauri",
     "test:core": "node --test tests/*.test.js",
     "test:e2e": "node tests/e2e-keymap.mjs",
-    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml"
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:ui": "node tests/e2e-ui.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

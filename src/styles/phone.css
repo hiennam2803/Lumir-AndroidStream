@@ -1,47 +1,44 @@
-/* Cửa sổ điện thoại nổi — độc lập với main.css (main.css cố định body 1024×720). */
-:root{--bg:#0D1117;--s1:#151B23;--s2:#1C2530;--ac:#35D6C2;--tx:#E9EFF5;--tx2:#84919E;--bd:#28323D;--err:#E5806F;--t:.18s ease;--bh:#3a4857;--hv:#222d3a;--out:#05080c;--scrim:rgba(5,8,12,.62)}
-[data-theme=light]{--bg:#F3F5F8;--s1:#FFFFFF;--s2:#EDF1F5;--ac:#0E8F81;--tx:#151B23;--tx2:#5B6876;--bd:#D9E0E7;--err:#C4503C;--bh:#B8C3CE;--hv:#E2E8EE;--out:#DDE3EA;--scrim:rgba(20,28,38,.4);color-scheme:light}
+/* LUMIR · phone.css — cửa sổ điện thoại nổi. Token dùng chung ở tokens.css (cùng bộ với cửa sổ chính).
+   Màn hình điện thoại LUÔN vuông góc (border-radius:0): toạ độ chạm chuẩn hoá 0..1 phải khớp từng điểm ảnh của luồng video. */
 
-*{box-sizing:border-box;margin:0}
 html,body{width:100%;height:100%;background:transparent;overflow:hidden}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:0;
-  font:13px/1.4 Inter,"Segoe UI",system-ui,sans-serif;user-select:none}
-button{font:inherit;color:inherit}
+body{display:flex;flex-direction:column;color:var(--tx);user-select:none;
+  background:var(--bg);
+  border:1px solid var(--bd);border-radius:12px;font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
 
 /* ── Thanh tiêu đề ── */
-.top{height:34px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;cursor:default}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none;transition:var(--t)}
+.top{height:36px;flex:none;display:flex;align-items:center;gap:9px;padding:0 0 0 14px;cursor:default}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;transition:var(--t)}
 .top.off .dot{background:var(--err)}
-.ttl{font-size:12px;font-weight:600;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ttl{min-width:0;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp{flex:1}
-.ib{width:28px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--tx2);display:grid;place-items:center;cursor:pointer;transition:var(--t)}
-.ib:hover{background:var(--hv);color:var(--tx)}
-.ib.x:hover{background:var(--err);color:#fff}
+.ib{width:40px;height:100%;border:0;border-radius:0;background:transparent;color:var(--tx2);display:grid;place-items:center;cursor:pointer;transition:background var(--t),color var(--t)}
+.ib:hover{background:var(--s2);color:var(--tx)}
+.ib.x:hover{background:#D13B3B;color:#fff}
 .ib svg{width:14px;height:14px}
-
-svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* ── Bố cục chính: vùng điện thoại + thanh nút dọc bên phải ── */
 .main{position:relative;flex:1;min-height:0;min-width:0;display:flex}
-.stage{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px 12px 12px}
-.phone{position:relative;flex:none;overflow:hidden;border:1px solid var(--bd);border-radius:0 !important;
+.stage{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px 12px 12px}
+.phone{position:relative;flex:none;overflow:hidden;border:1px solid var(--bd);border-radius:0!important;
   background:radial-gradient(130% 70% at 50% 0%,var(--s2),var(--out));
-  box-shadow:0 10px 32px rgba(0,0,0,.28)}
-
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 16px 40px -12px rgba(0,0,0,.6)}
 .vid{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
 .phone:not(.live) .vid{visibility:hidden}
 .phone.live .ph-in{display:none}
-.ph-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;text-align:center;color:var(--tx2)}
-.ph-ico{width:38px;height:38px;color:var(--ac);opacity:.9;margin-bottom:4px}
-.ph-nm{font-size:15px;font-weight:600;color:var(--tx);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ph-res{font:12px ui-monospace,Consolas,monospace;padding:2px 9px;border:1px solid var(--bd);border-radius:0;background:var(--s1)}
-.ph-st{margin-top:10px;display:flex;align-items:center;gap:6px;font-size:12px}
+
+/* Khung chờ: biểu tượng có vòng sáng nhịp thở + tên + độ phân giải + trạng thái */
+.ph-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;color:var(--tx2)}
+.ph-ico{width:56px;height:56px;padding:15px;margin-bottom:6px;border-radius:16px;color:var(--ac);background:var(--s1);border:1px solid var(--bd)}
+.ph-nm{font-size:16px;font-weight:600;color:var(--tx);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-res{padding:2px 10px;border:1px solid var(--bd);border-radius:99px;background:var(--s1);font:11.5px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.ph-st{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:12px}
 .ph-st span{max-width:210px;overflow-wrap:anywhere}
 .ph-st.err{color:var(--err)}
 .ph-st.err .dots{display:none}
 #bRetry[hidden]{display:none}
-.dots{display:inline-flex;gap:3px}
-.dots i{width:4px;height:4px;border-radius:50%;background:var(--ac);animation:bl 1.2s infinite ease-in-out both}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--ac);animation:bl 1.2s infinite ease-in-out both}
 .dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
 @keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
@@ -49,120 +46,124 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 /* Chuột = cảm ứng: con trỏ chữ thập + chấm báo vị trí đang chạm */
 .phone.live .vid{cursor:crosshair;touch-action:none}
 .tp{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;z-index:2;
-  background:color-mix(in srgb,var(--ac) 35%,transparent);border:2px solid var(--ac);opacity:0;transform:scale(.6);transition:opacity .08s,transform .08s}
+  background:color-mix(in srgb,var(--ac) 30%,transparent);border:2px solid var(--ac);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 45%,transparent);opacity:0;transform:scale(.6);transition:opacity .08s,transform .08s}
 .tp.on{opacity:1;transform:scale(1)}
 
-/* Phủ lên khi mất kết nối */
-.ovl{position:absolute;inset:0;display:grid;place-items:center;background:var(--scrim);backdrop-filter:blur(3px);padding:16px;text-align:center}
+/* Phủ lên khi mất kết nối (chỉ hiện khi KHÔNG có luồng video chạy nên blur không ảnh hưởng hiệu năng) */
+.ovl{position:absolute;inset:0;display:grid;place-items:center;background:var(--scrim);backdrop-filter:blur(4px);padding:16px;text-align:center}
 .ovl[hidden]{display:none}
 .ovl-b{display:flex;flex-direction:column;align-items:center;gap:8px}
 .ovl-t{font-size:14px;font-weight:600}
-.ovl-s{font-size:12px;color:var(--tx2);max-width:210px}
-.pill{margin-top:6px;height:30px;padding:0 14px;border-radius:0;border:1px solid var(--bd);background:var(--s2);cursor:pointer;transition:var(--t)}
-.pill:hover{border-color:var(--bh);background:var(--hv)}
+.ovl-s{font-size:12px;color:var(--tx2);max-width:220px;line-height:1.55}
+.pill{margin-top:8px;height:32px;padding:0 16px;border-radius:99px;border:1px solid var(--bh);background:var(--s2);font-size:12.5px;font-weight:500;cursor:pointer;transition:background var(--t),border-color var(--t),transform var(--t)}
+.pill:hover{background:var(--s3)}
+.pill:active{transform:scale(.97)}
 
-/* ── Thanh nút dọc ── */
-.rail{width:52px;flex:none;margin:8px 12px 12px 0;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
-  background:var(--s1);border:1px solid var(--bd);border-radius:0}
-.rb{position:relative;width:38px;height:38px;flex:none;border:0;border-radius:0;background:transparent;color:var(--tx2);
-  display:grid;place-items:center;cursor:pointer;transition:var(--t)}
+/* ── Thanh nút dọc ──
+   Cao không đủ chỗ thì cuộn (thanh cuộn ẩn) thay vì cắt mất nút; nút co nhỏ dần theo chiều cao cửa sổ. */
+.rail{width:54px;flex:none;margin:6px 10px 12px 0;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:3px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  background:var(--s1);border:1px solid var(--bd);border-radius:14px}
+.rail::-webkit-scrollbar{display:none}
+.rb{position:relative;width:38px;height:38px;flex:none;border:0;border-radius:10px;background:transparent;color:var(--tx2);display:grid;place-items:center;cursor:pointer;
+  transition:background var(--t),color var(--t),transform var(--t)}
 .rb svg{width:18px;height:18px}
-.rb:hover{background:var(--hv);color:var(--tx)}
+.rb:hover{background:var(--s3);color:var(--tx)}
 .rb:active{transform:scale(.92)}
 .rb.flash{background:color-mix(in srgb,var(--ac) 24%,transparent);color:var(--ac)}
-.rb.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.rb.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}
 .rb:disabled{opacity:.35;cursor:default;pointer-events:none}
-.rb:focus-visible,.ib:focus-visible,.pill:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.rb:focus-visible,.ib:focus-visible,.pill:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.rsep{width:22px;height:1px;background:var(--bd);margin:5px 0;flex:none}
+.rsp{flex:1;min-height:4px}
 
 /* F3: ẩn/hiện thanh công cụ. */
 body.rail-hidden .rail{display:none}
 
-/* F11: toàn màn hình CHỈ còn màn hình điện thoại (không viền, không lề, không thanh tiêu đề).
+/* F11: toàn màn hình CHỈ còn màn hình điện thoại (không viền, không lề, không thanh tiêu đề, không bo góc).
    Thanh nút dọc trượt ra khi đưa chuột vào mép phải màn hình; F3 ẩn hẳn. */
 html.is-fullscreen,html.is-fullscreen body{width:100%;height:100%;background:#000}
-html.is-fullscreen body{border:0}
+html.is-fullscreen body{border:0;border-radius:0;background:#000}
 html.is-fullscreen .top{display:none}
 html.is-fullscreen .main{width:100vw;height:100vh;min-height:0}
 html.is-fullscreen .stage{padding:0}
 html.is-fullscreen .phone{border:0;box-shadow:none;background:#000}
-html.is-fullscreen .rail{position:fixed;right:0;top:50%;margin:0;max-height:calc(100vh - 16px);z-index:31;
-  transform:translate(100%,-50%);transition:transform .18s ease;box-shadow:0 10px 32px rgba(0,0,0,.45)}
-html.is-fullscreen .rail::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:10px}   /* vùng chạm mép phải */
+html.is-fullscreen .rail{position:fixed;right:8px;top:50%;margin:0;max-height:calc(100vh - 16px);z-index:31;
+  transform:translate(calc(100% + 8px),-50%);transition:transform .2s var(--ease);box-shadow:var(--sh2)}
+html.is-fullscreen .rail::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:18px}   /* vùng chạm mép phải */
 html.is-fullscreen .rail:hover,html.is-fullscreen .rail:focus-within{transform:translate(0,-50%)}
 html.is-fullscreen body.rail-hidden .rail{display:none}
-
-.rsep{width:22px;height:1px;background:var(--bd);margin:5px 0;flex:none}
-.rsp{flex:1}
+/* Cửa sổ bị phóng to (Windows Snap…): bỏ bo góc để không lộ góc trong suốt (class do phone.js đặt) */
+html.is-max body{border-radius:0;border-color:transparent}
 
 /* Chú thích hiện bên trái nút */
-.rb[data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);
-  background:var(--s2);border:1px solid var(--bd);color:var(--tx);padding:4px 9px;border-radius:7px;font-size:12px;white-space:nowrap;
-  opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
-.rb:hover::after{opacity:1;transition-delay:.45s}
+.rb[data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 12px);top:50%;transform:translate(4px,-50%);
+  background:var(--s3);border:1px solid var(--bh);color:var(--tx);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:var(--sh2);
+  opacity:0;pointer-events:none;transition:opacity .12s,transform .16s var(--ease);z-index:5}
+.rb:hover::after{opacity:1;transform:translate(0,-50%);transition-delay:.4s}
 
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,8px);max-width:calc(100% - 24px);background:var(--s2);border:1px solid var(--bd);
-  border-radius:8px;padding:7px 12px;font-size:12px;opacity:0;pointer-events:none;transition:var(--t);z-index:50;text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,8px);max-width:calc(100% - 24px);background:var(--s3);color:var(--tx);border:1px solid var(--bh);
+  border-radius:12px;padding:8px 14px;font-size:12px;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:opacity .18s,transform .22s var(--ease);z-index:50;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* Cửa sổ thấp (≤560px): thu gọn nút để thanh dọc luôn vừa, không bị cắt */
-@media (max-height:560px){
- .rail{padding:6px 0;gap:1px}
- .rb{width:34px;height:34px}
- .rb svg{width:17px;height:17px}
- .rsep{margin:4px 0}
-}
+/* Cửa sổ thấp: thu nhỏ nút theo từng nấc để thanh dọc vẫn vừa (cửa sổ nhỏ nhất Rust cho phép là 300×470) */
+@media (max-height:640px){.rail{padding:6px 0;gap:2px}.rb{width:34px;height:34px;border-radius:10px}.rb svg{width:17px;height:17px}.rsep{margin:3px 0}}
+@media (max-height:520px){.rail{padding:5px 0;gap:0}.rb{width:30px;height:30px;border-radius:9px}.rb svg{width:16px;height:16px}.rsep{margin:2px 0}.rsp{min-height:0}.stage{padding-bottom:8px}.rail{margin-bottom:8px}}
 
-/* ── Bảng chất lượng video ── */
-.qp{position:fixed;right:70px;bottom:14px;z-index:20;width:236px;padding:12px;border-radius:0;
-  background:var(--s1);border:1px solid var(--bd);box-shadow:0 12px 36px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:10px}
+/* ── Bảng chất lượng video (nền đặc, không blur: nằm trên luồng video 60–120 fps) ── */
+.qp{position:fixed;right:76px;bottom:14px;z-index:20;width:244px;padding:14px;border-radius:14px;
+  background:var(--s1);border:1px solid var(--bh);box-shadow:var(--sh2);display:flex;flex-direction:column;gap:12px}
 .qp[hidden]{display:none}
-.qp-h{font-size:12px;font-weight:600;color:var(--tx2);letter-spacing:.02em}
-.qp-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.qp-seg button{height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);cursor:pointer;transition:var(--t)}
-.qp-seg button:hover{border-color:var(--bh);background:var(--hv)}
-.qp-seg button.on{color:var(--ac);border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
-.qp-d{font-size:12px;color:var(--tx2);min-height:17px}
-.qp-f{display:flex;flex-direction:column;gap:6px}
+.qp-h{font-size:13px;font-weight:600;color:var(--tx)}
+.qp-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--bg);border:1px solid var(--bd);border-radius:11px}
+.qp-seg button{height:28px;border-radius:8px;border:0;background:transparent;color:var(--tx2);font-size:12px;font-weight:500;cursor:pointer;transition:background var(--t),color var(--t)}
+.qp-seg button:hover{color:var(--tx);background:var(--s2)}
+.qp-seg button.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,var(--s2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 32%,transparent)}
+.qp-d{font-size:11.5px;line-height:1.5;color:var(--tx2);min-height:17px}
+.qp-f{display:flex;flex-direction:column;gap:7px}
 .qp-seg.f4{grid-template-columns:repeat(4,1fr)}
 .qp-seg.f3{grid-template-columns:repeat(3,1fr)}
 .qp-f .qp-d{min-height:0}
 .qp-f .qp-d:empty{display:none}
-.qp-c{display:flex;flex-direction:column;gap:10px}
+.qp-c{display:flex;flex-direction:column;gap:12px}
 .qp-c[hidden]{display:none}
-.qp-c label{display:flex;flex-direction:column;gap:4px}
+.qp-c label{display:flex;flex-direction:column;gap:5px}
 .qp-l{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2)}
-.qp-l b{font:600 12px ui-monospace,Consolas,monospace;color:var(--tx)}
+.qp-l b{font:600 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--tx)}
 .qp-c input[type=range]{width:100%;accent-color:var(--ac);cursor:pointer}
 .qp-t{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
 .qp-t input{accent-color:var(--ac)}
 
 /* ── Performance monitor (đo lường, không can thiệp pipeline) ── */
-.perf-panel{position:fixed;z-index:30;top:40px;right:72px;width:min(304px,calc(100vw - 80px));padding:12px;border:1px solid var(--bd);border-radius:0;background:var(--s1);box-shadow:0 14px 38px rgba(0,0,0,.42);display:flex;flex-direction:column;gap:10px;user-select:text}
+.perf-panel{position:fixed;z-index:30;top:44px;right:74px;width:min(312px,calc(100vw - 84px));max-height:calc(100vh - 56px);overflow-y:auto;padding:14px;
+  border:1px solid var(--bh);border-radius:14px;background:var(--s1);box-shadow:var(--sh2);display:flex;flex-direction:column;gap:12px;user-select:text}
 .perf-panel[hidden]{display:none}
-/* Chừa chỗ cho thanh điều hướng bên phải; khi thanh ẩn hoặc đang toàn màn hình (thanh là lớp trượt) thì sát mép */
-body.rail-hidden .perf-panel,html.is-fullscreen .perf-panel{right:8px;width:min(304px,calc(100vw - 16px))}
+body.rail-hidden .perf-panel,html.is-fullscreen .perf-panel{right:8px;width:min(312px,calc(100vw - 16px))}
 .perf-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.perf-head>div{display:flex;flex-direction:column;gap:2px}.perf-head strong{font-size:12px}.perf-head span,.perf-chart-title small{font-size:10px;color:var(--tx2)}
-.perf-head button{height:26px;padding:0 9px;border:1px solid var(--bd);border-radius:7px;background:var(--s2);font-size:10px;cursor:pointer}.perf-head button:hover{border-color:var(--ac);color:var(--ac)}
-/* Phải đặt cùng độ ưu tiên với `.perf-head>div` (cột dọc) thì Export và nút đóng mới nằm ngang hàng */
+.perf-head>div{display:flex;flex-direction:column;gap:2px}
+.perf-head strong{font-size:13px;font-weight:650}
+.perf-head span,.perf-chart-title small{font-size:10.5px;color:var(--tx2)}
+.perf-head button{height:28px;padding:0 11px;border:1px solid var(--bd);border-radius:9px;background:var(--s2);font-size:11px;font-weight:500;cursor:pointer;transition:var(--t)}
+.perf-head button:hover{border-color:var(--ac);color:var(--ac)}
+/* Cùng độ ưu tiên với `.perf-head>div` (cột dọc) thì Export và nút đóng mới nằm ngang hàng */
 .perf-head>.perf-acts{flex-direction:row;align-items:center;gap:6px}
-.perf-head .perf-x{width:26px;padding:0;display:grid;place-items:center}
+.perf-head .perf-x{width:28px;padding:0;display:grid;place-items:center}
 .perf-head .perf-x svg{width:12px;height:12px}
 .perf-head .perf-x:hover{border-color:var(--err);color:var(--err)}
 .perf-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.perf-metric{min-width:0;padding:7px 8px;border:1px solid var(--bd);border-radius:0;background:var(--bg);display:flex;flex-direction:column;gap:3px}
-.perf-metric span{font-size:10px;color:var(--tx2)}.perf-metric b{font:600 17px/1.2 ui-monospace,Consolas,monospace;color:var(--tx);overflow:hidden;text-overflow:ellipsis}
-.perf-chart-title{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600}
-.perf-chart{width:100%;height:66px;overflow:visible}.perf-chart line{stroke:var(--bd);stroke-width:1;stroke-dasharray:3 3}.perf-chart polyline{fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.perf-note{font-size:9px;line-height:1.45;color:var(--tx2)}
-/* Bảng PERF nhiều chỉ số hơn: cuộn khi cửa sổ thấp */
-.perf-panel{max-height:calc(100vh - 52px);overflow-y:auto}
-.perf-metric b{font-size:15px;white-space:nowrap}
+.perf-metric{min-width:0;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);display:flex;flex-direction:column;gap:3px}
+.perf-metric span{font-size:10.5px;color:var(--tx2);line-height:1.3}
+.perf-metric b{font:600 15px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.perf-chart-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600}
+.perf-chart{width:100%;height:66px;overflow:visible}
+.perf-chart line{stroke:var(--bd);stroke-width:1;stroke-dasharray:3 3}
+.perf-chart polyline{fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.perf-note{font-size:10px;line-height:1.5;color:var(--tx2)}
+
 /* Popup di chuyển + phóng/thu (popups/base.js) */
 .pz-handle{cursor:grab;touch-action:none}
 .pz-moving .pz-handle,.pz-moving{cursor:grabbing}
 .pz-moving{user-select:none;transition:none!important}
-.pz-grip{position:absolute;right:0;bottom:0;width:14px;height:14px;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;opacity:.45;transition:opacity .12s;z-index:5}
+.pz-grip{position:absolute;right:0;bottom:0;width:16px;height:16px;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;opacity:.45;transition:opacity .12s;z-index:5}
 .pz-grip:hover,.pz-moving .pz-grip{opacity:1}
 .pz-grip svg{width:11px;height:11px;fill:none;stroke:var(--tx2);stroke-width:1.4;stroke-linecap:round}
 /* Trong khung cuộn (bảng PERF): dính ở đáy vùng nhìn thấy thay vì cuộn theo nội dung */

@@ -4,7 +4,7 @@ LUMIR là ứng dụng desktop dùng để kết nối điện thoại Android v
 
 Ứng dụng được xây dựng bằng **Tauri 2, Rust, HTML, CSS và JavaScript**. ADB được sử dụng làm lớp giao tiếp với thiết bị Android.
 
-> **Trạng thái dự án:** bản prototype/đang phát triển. Một số tính năng, đặc biệt là kết nối LAN và điều khiển trên các thiết bị khác nhau, có thể còn giới hạn tùy môi trường.
+> **Trạng thái dự án:** bản chỉnh thức dùng được/đang phát triển. Một số tính năng, đặc biệt là kết nối LAN và điều khiển trên các thiết bị khác nhau, có thể còn giới hạn tùy môi trường.
 
 ## Tính năng
 
@@ -212,6 +212,14 @@ npm run test:core
 
 Kiểm thử schema, profile, xung đột phím và engine xử lý thao tác nhấn/giữ/thả.
 
+### UI tests
+
+```bash
+npm run test:ui
+```
+
+Kiểm tra giao diện hai cửa sổ trong Chromium với Tauri mock: không tràn bố cục ở cỡ tối thiểu (900×560 và 300×470), thẻ thiết bị, bộ lọc/tab, Settings, đổi ngôn ngữ/theme. Tương phản màu của `tokens.css` (WCAG AA) được kiểm trong `npm run test:core`.
+
 ### End-to-end tests
 
 ```bash
@@ -263,12 +271,12 @@ Lumir-AndroidStream-main/
 │   │   ├── keymap.js
 │   │   └── tauri-bridge.js
 │   └── styles/
+│       ├── tokens.css      # design tokens dùng chung (màu, bóng, bo góc, chuyển động)
 │       ├── main.css
 │       ├── phone.css
 │       ├── keymap.css
 │       ├── fonts.css
-│       ├── tauri.css
-│       └── patches.css
+│       └── tauri.css
 ├── src-tauri/
 │   ├── adb/
 │   ├── scrcpy/
@@ -295,6 +303,17 @@ Lumir-AndroidStream-main/
 ├── package.json
 └── README.md
 ```
+
+## Hệ thống giao diện
+
+Phong cách **đơn giản, chuyên nghiệp**: bề mặt phẳng, viền mảnh, một màu nhấn, chữ Inter.
+
+- **Token dùng chung:** `src/styles/tokens.css` là nguồn duy nhất cho màu, bóng, bo góc và easing của cả hai cửa sổ (theme tối/sáng). Đổi màu ở đây, không đổi rải rác.
+- **Màu:** xanh dương (`--ac`) cho hành động và mục đang chọn; xanh lá (`--ok`) chỉ dành cho trạng thái "đã kết nối"; hổ phách = cần cấp quyền; san hô = lỗi.
+- **Bố cục:** thanh bên (thương hiệu, USB/LAN, bộ lọc, trạng thái ADB, cài đặt) + vùng nội dung; thanh tiêu đề trong suốt chỉ chứa nút cửa sổ.
+- **Màn hình điện thoại luôn vuông góc** (`border-radius:0`) vì toạ độ chạm chuẩn hoá phải khớp từng điểm ảnh video.
+- **Không dùng `backdrop-filter` trên các lớp đè lên luồng video** (bảng chất lượng, PERF, Key Mapping) để không tốn GPU khi stream.
+- Font Inter đóng gói cục bộ; không tải gì từ Internet (CSP `font-src 'self'`).
 
 ## Ghi chú phát triển
 
