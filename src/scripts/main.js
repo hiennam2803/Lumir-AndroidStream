@@ -278,6 +278,8 @@ async function checkForUpdate(manual) {
     if (manual) toast(T('Automatic updates are available only in the desktop app.'));
     return;
   }
+  const notes = $('#updateNotes'), notesText = $('#updateNotesText');
+  if (notes) notes.hidden = true;
   setUpdateStatus(T('Checking for updates...'), T('Checking...'));
   const btn = $('#bUpdate'); if (btn) btn.disabled = true;
   try {
@@ -286,6 +288,10 @@ async function checkForUpdate(manual) {
     updateAvailable = !!info.available;
     if (info.available) {
       setUpdateStatus(T('New version available: {0}', info.version), T('Update now'));
+      if (notes && notesText) {
+        notesText.textContent = info.body && info.body.trim() ? info.body : T('No release notes provided.');
+        notes.hidden = false;
+      }
       toast(T('New version available: {0}', info.version));
     } else {
       setUpdateStatus(T('You are using the latest version'), T('Check update'));
@@ -324,7 +330,9 @@ Object.assign(VI, {
   'Downloading and installing...': 'Đang tải và cài đặt...',
   'Installing...': 'Đang cài đặt...',
   'Update failed': 'Cập nhật thất bại',
-  'Automatic updates are available only in the desktop app.': 'Tự động cập nhật chỉ khả dụng trong ứng dụng desktop.'
+  'Automatic updates are available only in the desktop app.': 'Tự động cập nhật chỉ khả dụng trong ứng dụng desktop.',
+  'Release notes': 'Ghi chú cập nhật',
+  'No release notes provided.': 'Phiên bản này chưa có ghi chú cập nhật.'
 });
 applyStatic();
 if (inTauri) setTimeout(() => checkForUpdate(false), 1200);

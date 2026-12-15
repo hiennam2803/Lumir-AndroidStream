@@ -181,6 +181,10 @@ select.in option{background:var(--s2);color:var(--tx)}
 .tg.on::after{transform:translateX(18px);background:var(--onac)}
 .ab{margin:20px 0 14px;padding:15px 17px;border-radius:13px;background:var(--bg);border:1px solid var(--bd);color:var(--tx2);line-height:1.65}
 .ab b{color:var(--tx);font-weight:700;letter-spacing:.06em}
+.update-notes{margin-top:12px;padding:12px 14px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx2);font-size:12px;line-height:1.55}
+.update-notes[hidden]{display:none}
+.update-notes strong{display:block;margin-bottom:6px;color:var(--tx);font-size:12px}
+.update-notes p{max-height:160px;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* ───── Thông báo nhanh ───── */
 #toast{position:fixed;left:50%;bottom:48px;z-index:50;max-width:min(560px,calc(100% - 32px));padding:10px 18px;border-radius:12px;background:var(--s3);color:var(--tx);border:1px solid var(--bh);box-shadow:var(--sh2);

@@ -86,6 +86,7 @@ test('index.html khởi động không lỗi', { skip }, async () => {
   assert.ok(d.querySelector('header'), 'thiếu header');
   assert.ok(d.getElementById('bUpdate'), 'thiếu nút kiểm tra cập nhật');
   assert.ok(d.getElementById('updateStatus'), 'thiếu trạng thái cập nhật');
+  assert.ok(d.getElementById('updateNotes'), 'thiếu ghi chú cập nhật');
   dom.window.close();
 });
 

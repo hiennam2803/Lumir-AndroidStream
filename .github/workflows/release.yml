@@ -31,6 +31,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "LUMIR ${{ github.ref_name }}"
+          generateReleaseNotes: true
           releaseDraft: false
           prerelease: false
           args: --bundles nsis
