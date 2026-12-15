@@ -1,10 +1,11 @@
 /* Chỉ áp dụng trong Tauri (class .tauri trên <html> do tauri-bridge.js thêm).
    Bản web cố định body 1024x720 giữa nền; trong app, body lấp đầy cửa sổ native. */
 html.tauri{display:block;background:transparent;overflow:hidden}
-html.tauri body{width:100vw;height:100vh;border-radius:12px;overflow:hidden}
+html.tauri body{width:100vw;height:100vh;border-radius:14px;overflow:hidden}
 html.tauri.max body{border-radius:0;border-color:transparent}
 /* Vùng kéo cửa sổ: thanh header */
 html.tauri header{-webkit-app-region:drag}
+html.tauri header button,html.tauri header .seg,html.tauri header .tabs,html.tauri header .sys{-webkit-app-region:no-drag}
 html.tauri .hr{align-self:stretch}
 
 /* Nút điều khiển cửa sổ (do bridge thêm vào cuối .hr): sát mép phải, cao bằng header, kiểu Windows */

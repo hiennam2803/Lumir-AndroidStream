@@ -265,3 +265,66 @@ async function initBackend() {
   discover(); setInterval(discover, 6000);
 }
 if (inTauri) initBackend();
+
+/* Cập nhật ứng dụng qua GitHub Releases (Tauri updater đã ký gói bằng Minisign). */
+let updateAvailable = false;
+function setUpdateStatus(text, button) {
+  const status = $('#updateStatus'), btn = $('#bUpdate');
+  if (status) status.textContent = text;
+  if (btn && button) btn.textContent = button;
+}
+async function checkForUpdate(manual) {
+  if (!inTauri) {
+    if (manual) toast(T('Automatic updates are available only in the desktop app.'));
+    return;
+  }
+  setUpdateStatus(T('Checking for updates...'), T('Checking...'));
+  const btn = $('#bUpdate'); if (btn) btn.disabled = true;
+  try {
+    const info = await call('check_for_update');
+    if ($('#appVersion') && info.currentVersion) $('#appVersion').textContent = 'Version ' + info.currentVersion;
+    updateAvailable = !!info.available;
+    if (info.available) {
+      setUpdateStatus(T('New version available: {0}', info.version), T('Update now'));
+      toast(T('New version available: {0}', info.version));
+    } else {
+      setUpdateStatus(T('You are using the latest version'), T('Check update'));
+      if (manual) toast(T('You are using the latest version'));
+    }
+  } catch (e) {
+    setUpdateStatus(T('Could not check for updates'), T('Try again'));
+    if (manual) toast(T(String(e)));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+async function installUpdate() {
+  if (!updateAvailable) return checkForUpdate(true);
+  const btn = $('#bUpdate');
+  if (btn) btn.disabled = true;
+  setUpdateStatus(T('Downloading and installing...'), T('Installing...'));
+  try {
+    await call('install_pending_update');
+  } catch (e) {
+    setUpdateStatus(T('Update failed'), T('Try again'));
+    toast(T(String(e)));
+  }
+}
+const updateBtn = $('#bUpdate');
+if (updateBtn) updateBtn.addEventListener('click', () => updateAvailable ? installUpdate() : checkForUpdate(true));
+Object.assign(VI, {
+  'Check update': 'Kiểm tra cập nhật',
+  'Checking for updates...': 'Đang kiểm tra cập nhật...',
+  'Checking...': 'Đang kiểm tra...',
+  'New version available: {0}': 'Đã có phiên bản mới: {0}',
+  'Update now': 'Cập nhật ngay',
+  'You are using the latest version': 'Bạn đang dùng phiên bản mới nhất',
+  'Could not check for updates': 'Không thể kiểm tra cập nhật',
+  'Try again': 'Thử lại',
+  'Downloading and installing...': 'Đang tải và cài đặt...',
+  'Installing...': 'Đang cài đặt...',
+  'Update failed': 'Cập nhật thất bại',
+  'Automatic updates are available only in the desktop app.': 'Tự động cập nhật chỉ khả dụng trong ứng dụng desktop.'
+});
+applyStatic();
+if (inTauri) setTimeout(() => checkForUpdate(false), 1200);

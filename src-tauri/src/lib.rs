@@ -15,6 +15,67 @@ mod stream;
 use std::sync::Arc;
 
 use tauri::{LogicalSize, Manager};
+use tauri_plugin_updater::UpdaterExt;
+
+#[derive(Default)]
+struct PendingUpdate(std::sync::Mutex<Option<tauri_plugin_updater::Update>>);
+
+#[derive(serde::Serialize)]
+struct UpdateInfo {
+    available: bool,
+    current_version: String,
+    version: Option<String>,
+    body: Option<String>,
+}
+
+#[tauri::command]
+async fn check_for_update(app: tauri::AppHandle, state: tauri::State<'_, PendingUpdate>) -> Result<UpdateInfo, String> {
+    let update = app
+        .updater_builder()
+        .build()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?;
+
+    let current_version = app.package_info().version.to_string();
+    match update {
+        Some(update) => {
+            let info = UpdateInfo {
+                available: true,
+                current_version: current_version.clone(),
+                version: Some(update.version.clone()),
+                body: update.body.clone(),
+            };
+            *state.0.lock().map_err(|_| "Không thể đọc trạng thái cập nhật")? = Some(update);
+            Ok(info)
+        }
+        None => {
+            *state.0.lock().map_err(|_| "Không thể đọc trạng thái cập nhật")? = None;
+            Ok(UpdateInfo {
+                available: false,
+                current_version,
+                version: None,
+                body: None,
+            })
+        }
+    }
+}
+
+#[tauri::command]
+async fn install_pending_update(state: tauri::State<'_, PendingUpdate>) -> Result<(), String> {
+    let update = state
+        .0
+        .lock()
+        .map_err(|_| "Không thể đọc trạng thái cập nhật")?
+        .clone()
+        .ok_or_else(|| "Không có bản cập nhật đang chờ")?;
+
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|e| e.to_string())
+}
 
 /// Kích thước mặc định theo thiết kế là 1024x720; màn hình nhỏ (vd. 1366x768) thì thu lại cho vừa,
 /// nhưng không nhỏ hơn mức tối thiểu 800x560 của giao diện.
@@ -31,12 +92,14 @@ fn fit_to_monitor(app: &tauri::App) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             fit_to_monitor(app);
 
             let resource_dir = app.path().resource_dir().ok();
             let state = Arc::new(device::AppState::new(adb::Adb::locate(resource_dir.as_deref())));
             app.manage(state.clone());
+            app.manage(PendingUpdate::default());
             app.manage(Arc::new(stream::Streams::default()));
             app.manage(Arc::new(input::Inputs::default()));
             // Game Key Mapping: một file JSON riêng trong thư mục dữ liệu của app (%APPDATA%\\com.lumir.desktop trên Windows).
@@ -75,6 +138,8 @@ pub fn run() {
             commands::set_fullscreen,
             commands::focus_main_window,
             commands::ping,
+            check_for_update,
+            install_pending_update,
         ])
         .run(tauri::generate_context!())
         .expect("không thể khởi chạy ứng dụng LUMIR");

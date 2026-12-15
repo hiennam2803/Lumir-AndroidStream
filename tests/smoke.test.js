@@ -84,6 +84,8 @@ test('index.html khởi động không lỗi', { skip }, async () => {
   const { d, errors, dom } = await load('index.html');
   assert.deepEqual(errors, [], errors.join(' | '));
   assert.ok(d.querySelector('header'), 'thiếu header');
+  assert.ok(d.getElementById('bUpdate'), 'thiếu nút kiểm tra cập nhật');
+  assert.ok(d.getElementById('updateStatus'), 'thiếu trạng thái cập nhật');
   dom.window.close();
 });
 

@@ -1,76 +1,78 @@
 /* LUMIR · tokens.css — design tokens dùng chung cho cửa sổ chính (index.html) và cửa sổ điện thoại (phone.html).
    Đây là NGUỒN DUY NHẤT của màu/bo góc/đổ bóng/chuyển động: đổi ở đây thì cả hai cửa sổ đổi theo.
-   Tên biến giữ nguyên như trước (--bg, --s1, --ac ...) vì JS và các file CSS khác đang dùng chúng.
+   Tên biến giữ nguyên (--bg, --s1, --ac ...) vì JS và các file CSS khác đang dùng chúng.
 
-   Quy tắc dùng màu:
+   Hướng thiết kế mới "Midnight Lumen": nền xanh đêm dịu mắt, các lớp bề mặt tách bằng sắc độ + viền sáng mảnh,
+   một màu nhấn tím-xanh (periwinkle) phát sáng nhẹ — gợi ánh sáng của tên LUMIR.
    - Bề mặt sáng dần: --bg (nền) < --s1 (thẻ) < --s2 (nút/ô nhập) < --s3 (hover/nâng).
-   - Chữ: --tx (chính) · --tx2 (phụ, đạt 4.5:1) · --tx3 (nhãn rất nhỏ/chú thích, đạt 4.5:1 trên --bg/--s1).
-   - --ac (teal) = hành động chính + trạng thái "đang kết nối tốt"; --ac2 (xanh dương) = đang chọn/đang xử lý;
-     --warn (hổ phách) = cần người dùng làm gì đó; --err (san hô) = lỗi. */
+   - Chữ: --tx (chính) · --tx2 (phụ) · --tx3 (nhãn nhỏ) — đều đạt 4.5:1 (có test).
+   - --ac = hành động chính/đang chọn; --ok = đã kết nối; --warn = cần người dùng làm gì; --err = lỗi. */
 :root{
   color-scheme:dark;
-  /* Than chì trung tính: bề mặt phẳng, mỗi lớp sáng hơn một nấc, viền mảnh thay cho bóng */
-  --out:#0A0B0E;
-  --bg:#111318;
-  --s1:#171A20;
-  --s2:#1E222A;
-  --s3:#262B34;
-  --hv:#262B34;
-  --sel:#1A2331;
-  --bd:#2A2F38;
-  --bh:#3C4350;
-  --tx:#E8EBF0;
-  --tx2:#9BA4B0;
-  --tx3:#8791A0;
-  /* Một màu nhấn xanh dương cho hành động/đang chọn; xanh lá riêng cho "đã kết nối" */
-  --ac:#5B9BFF;
-  --achv:#7DB0FF;
-  --onac:#06142B;
-  --ac2:#8DB8FF;
-  --ok:#3DD598;
-  --err:#F5897C;
-  --warn:#E8B84A;
-  --scrim:rgba(5,6,9,.6);
-  /* Các token trang trí giữ lại cho tương thích nhưng ở dạng phẳng (không gradient/phát sáng) */
+  --out:#080A10;
+  --bg:#0E111A;
+  --s1:#141824;
+  --s2:#1B2030;
+  --s3:#252B3E;
+  --hv:#252B3E;
+  --sel:#182041;
+  --bd:#262C3F;
+  --bh:#3A4260;
+  --tx:#EAEEF8;
+  --tx2:#A0A9C0;
+  --tx3:#8E98B2;
+  --ac:#8294FF;
+  --achv:#9CAAFF;
+  --onac:#0A0F2E;
+  --ac2:#9DB0FF;
+  --ok:#4FD9A4;
+  --err:#FF8E86;
+  --warn:#F0BE5A;
+  --scrim:rgba(5,7,13,.66);
   --prig:var(--ac);
-  --brand:var(--ac);
-  --glass:linear-gradient(transparent,transparent);
+  --brand:linear-gradient(135deg,#8294FF,#B49CFF);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0));
   --edge:linear-gradient(var(--bd),var(--bd));
-  --hl:0 0 0 0 transparent;
-  --glow:transparent;
-  --glow2:transparent;
-  --sh1:0 1px 2px rgba(0,0,0,.3);
-  --sh2:0 12px 32px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04);
-  --ring:color-mix(in srgb,var(--ac) 70%,transparent);
+  --hl:inset 0 1px 0 rgba(255,255,255,.05);
+  --glow:rgba(130,148,255,.16);
+  --glow2:rgba(180,156,255,.08);
+  --sh1:0 1px 2px rgba(0,0,0,.35),0 2px 8px -2px rgba(0,0,0,.25);
+  --sh2:0 18px 48px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05);
+  --ring:color-mix(in srgb,var(--ac) 75%,transparent);
   --serif:Inter,"Segoe UI",system-ui,sans-serif;
-  --r:10px;
+  --r:12px;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --t:.15s cubic-bezier(.2,.7,.2,1);
+  --t:.16s cubic-bezier(.2,.7,.2,1);
 }
 [data-theme=light]{
   color-scheme:light;
-  --out:#D9DCE1;
-  --bg:#F4F5F7;
+  --out:#D5D9E6;
+  --bg:#F3F5FA;
   --s1:#FFFFFF;
-  --s2:#F0F2F5;
-  --s3:#E6E9EE;
-  --hv:#E6E9EE;
-  --sel:#EEF4FF;
-  --bd:#E1E4E9;
-  --bh:#C3C9D2;
-  --tx:#12161C;
-  --tx2:#52606F;
-  --tx3:#5F6B7A;
-  --ac:#1F5FD6;
-  --achv:#174FB8;
+  --s2:#F0F2F9;
+  --s3:#E4E8F3;
+  --hv:#E4E8F3;
+  --sel:#ECEFFF;
+  --bd:#E0E4EF;
+  --bh:#BFC6DA;
+  --tx:#11152A;
+  --tx2:#4F5974;
+  --tx3:#5B657F;
+  --ac:#4457E6;
+  --achv:#3345CC;
   --onac:#FFFFFF;
-  --ac2:#1F5FD6;
-  --ok:#13795B;
-  --err:#C4432F;
-  --warn:#9A6408;
-  --scrim:rgba(18,22,28,.4);
-  --sh1:0 1px 2px rgba(16,24,40,.08);
-  --sh2:0 12px 32px rgba(16,24,40,.18),0 0 0 1px rgba(16,24,40,.05);
+  --ac2:#4457E6;
+  --ok:#0F7A58;
+  --err:#C23F2E;
+  --warn:#946004;
+  --scrim:rgba(14,18,40,.42);
+  --brand:linear-gradient(135deg,#4457E6,#7A5CE0);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));
+  --hl:inset 0 1px 0 rgba(255,255,255,.8);
+  --glow:rgba(68,87,230,.10);
+  --glow2:rgba(122,92,224,.05);
+  --sh1:0 1px 2px rgba(20,28,70,.08),0 2px 8px -2px rgba(20,28,70,.08);
+  --sh2:0 18px 44px -10px rgba(20,28,70,.28),0 0 0 1px rgba(20,28,70,.06);
 }
 
 /* Mọi cửa sổ: chữ mịn, số thẳng hàng (đồng hồ, bộ đếm, FPS không bị "nhảy" chiều rộng) */

@@ -74,10 +74,6 @@
   </svg>
 
   <header>
-    <div class="hr"></div>
-  </header>
-
-  <aside>
     <div class="brand">
       <div class="logo">
         <img src="/app-icon.png" alt="LUMIR">
@@ -98,14 +94,15 @@
     <div class="sp"></div>
     <div class="sys" id="adbSys"><i class="dot"></i><span id="adbTxt">ADB service ready</span></div>
     <div class="tools">
-      <button class="btn ghost" id="bSet" title="Settings" aria-label="Settings"><svg>
+      <button class="btn ghost ico" id="bSet" title="Settings" aria-label="Settings"><svg>
           <use href="#i-set" />
         </svg></button>
-      <button class="btn ghost" id="bMore" title="More options" aria-label="More options"><svg>
+      <button class="btn ghost ico" id="bMore" title="More options" aria-label="More options"><svg>
           <use href="#i-more" />
         </svg></button>
     </div>
-  </aside>
+    <div class="hr"></div>
+  </header>
 
   <main>
     <section class="panel act" data-t="usb">
@@ -217,8 +214,9 @@
             <option>30 seconds</option>
           </select></div>
         <div class="sg">About</div>
-        <p class="ab"><b>LUMIR</b> · Version 0.1.0 (prototype)<br>Find, connect and manage Android devices over USB and
+        <p class="ab"><b>LUMIR</b> · <span id="appVersion">Version 1.0.0</span><br>Find, connect and manage Android devices over USB and
           your local network.</p>
+        <div class="sr"><span id="updateStatus">Check update</span><button class="btn sm pri" id="bUpdate">Check update</button></div>
       </div>
       <div class="df"><button class="btn pri" data-close>Done</button></div>
     </div>
