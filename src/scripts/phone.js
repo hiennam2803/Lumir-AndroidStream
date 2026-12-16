@@ -1,6 +1,7 @@
 /* Cửa sổ điện thoại nổi: khung màn hình + thanh điều hướng dọc bên phải.
    - Nút Back/Home/Recents/âm lượng/nguồn gửi phím thật tới điện thoại (adb input keyevent).
    - Chuột trên khung hình = cảm ứng (chạm / nhấn giữ / vuốt / cuộn), gửi qua send_touch.
+   - Chế độ chuột Look (popups/mouse.js + scripts/mouselook-core.js): chuột khoá vào góc nhìn như game bắn súng.
    - Ngoài Tauri (mở bằng trình duyệt) chạy chế độ demo để xem bố cục. */
 (()=>{
 'use strict';
@@ -26,7 +27,8 @@ const VI={
 let lang='en',theme='dark',pinned=true,serial='',dev=null,connected=false,ar=9/20,live=false;
 const T=k=>lang==='vi'&&VI[k]||k;
 /* Popup tự mang bản dịch của mình (popups/quality.js); chú thích kéo/phóng-thu dùng chung ở registry */
-Object.assign(VI,Lumir.quality.vi,{'Drag to zoom · Ctrl+wheel · double-click to reset':'Kéo để phóng/thu · Ctrl+cuộn · nhấp đúp để về 100%','Drag to move':'Kéo để di chuyển'});
+Object.assign(VI,Lumir.quality.vi,Lumir.mouse.vi,{'Drag to zoom · Ctrl+wheel · double-click to reset':'Kéo để phóng/thu · Ctrl+cuộn · nhấp đúp để về 100%','Drag to move':'Kéo để di chuyển'});
+const M=Lumir.mouse,LK=window.LumirLookCore;
 const Q=Lumir.quality,q=Q.state;   /* q: cài đặt chất lượng (đối tượng sống) */
 const mq=matchMedia('(prefers-color-scheme: dark)');
 
@@ -42,6 +44,7 @@ const P={
  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  gauge:'<path d="M4.5 17a8 8 0 1115 0"/><path d="M12 17l3.5-5"/>',
  perf:'<path d="M3.5 13h4l2.5-6 4 11 2.5-5h4"/>',
+ mouse:'<rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v4"/>',
  kbd:'<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>',
  unfull:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
  keys:'<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
@@ -65,6 +68,7 @@ const RAIL=[
  {t:'full',i:'full',l:'Full screen'},
  {t:'qual',i:'gauge',l:'Video quality'},
  {t:'perf',i:'perf',l:'Performance'},
+ {t:'mouse',i:'mouse',l:'Mouse mode'},
  {t:'kbd',i:'kbd',l:'Chat keyboard'},
  {t:'map',i:'keys',l:'Game Key Mapping'},
  {t:'sp'},
@@ -72,11 +76,15 @@ const RAIL=[
 ];
 
 function buildRail(){
- $('#rail').innerHTML=RAIL.map(r=>{
-  if(r.t==='sep')return'<div class="rsep"></div>';
-  if(r.t==='sp')return'<div class="rsp"></div>';
-  return`<button class="rb" data-t="${r.t}" ${r.k?`data-k="${r.k}"`:''} data-l="${r.l}" aria-label="${r.l}" title="${r.l}">${svg(r.i)}</button>`;
- }).join('');
+ /* Mỗi đoạn giữa hai 'sep' thành một nhóm .rg (viên thuốc nổi); 'sp' đẩy nhóm cuối xuống đáy */
+ const btn=r=>`<button class="rb" data-t="${r.t}" ${r.k?`data-k="${r.k}"`:''} data-l="${r.l}" aria-label="${r.l}" title="${r.l}">${svg(r.i)}</button>`;
+ let h='<div class="rg">';
+ for(const r of RAIL){
+  if(r.t==='sep')h+='</div><div class="rg">';
+  else if(r.t==='sp')h+='</div><div class="rsp"></div><div class="rg">';
+  else h+=btn(r);
+ }
+ $('#rail').innerHTML=h+'</div>';
  $('#bMin').innerHTML=svg('min');$('#bClose').innerHTML=svg('x');
 }
 
@@ -127,7 +135,7 @@ function fit(){
 const K_DELTA=0,K_KEY=1,K_ERROR=2,K_RESTART=3,K_ROTATE=4,K_STATS=5;
 let ch=null,dec=null,codec='',needKey=true,ts=0,vctx=null,retryAt=0,retries=0;
 
-function setLive(on){live=on;$('#phone').classList.toggle('live',on)}
+function setLive(on){live=on;$('#phone').classList.toggle('live',on);if(on)lookHud();else lookReset(true)}
 function setStatus(msg,err){
  $('#phStT').textContent=T(msg);$('#phSt').classList.toggle('err',!!err);$('#bRetry').hidden=!err;
 }
@@ -279,18 +287,18 @@ const tq=[];let tbusy=false;
 const cv=$('#vid');
 const norm=e=>{const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
 const landscape=()=>cv.width>cv.height;
-function tpush(p,pt){
+function tpush(p,pt,id){   /* id: bỏ trống = ngón chuột (touch_event); có id = ngón riêng của chế độ Look (touch_pointer) */
  if(!connected||!live)return;
- const it={p,x:pt[0],y:pt[1]},last=tq[tq.length-1];
- if(p==='move'&&last&&last.p==='move')tq[tq.length-1]=it;else tq.push(it);
+ const it={p,x:pt[0],y:pt[1],id},last=tq[tq.length-1];
+ if(p==='move'&&last&&last.p==='move'&&last.id===id)tq[tq.length-1]=it;else tq.push(it);
  if(!tbusy)tpump();
 }
 async function tpump(){
  tbusy=true;
  while(tq.length){
   const it=tq.shift();
-  try{await call('touch_event',{serial,phase:it.p,x:it.x,y:it.y,landscape:landscape()})}
-  catch(err){toast(T(String(err)));tq.length=0;ptr=null;showMarker(null,false)}
+  try{await(it.id===undefined?call('touch_event',{serial,phase:it.p,x:it.x,y:it.y,landscape:landscape()}):call('touch_pointer',{serial,pointer:it.id,phase:it.p,x:it.x,y:it.y,landscape:landscape()}))}
+  catch(err){toast(T(String(err)));tq.length=0;ptr=null;showMarker(null,false);lookReset(false)}
  }
  tbusy=false;
 }
@@ -307,7 +315,9 @@ function release(e){
  ptr=null;showMarker(null,false);tpush('up',pt);
 }
 cv.addEventListener('pointerdown',e=>{
+ if(M.picking&&e.button===0){e.preventDefault();if(M.pick(norm(e)))toast(T('Position saved'));return}   /* đang chọn vị trí camera/bắn/ngắm */
  if(!connected||!live)return;
+ if(M.state.mode==='look'){lookDown(e);return}
  if(e.button===2){press($('.rb[data-k=back]'));return}
  if(e.button===1){e.preventDefault();press($('.rb[data-k=home]'));return}
  if(e.button!==0||ptr)return;
@@ -325,12 +335,64 @@ cv.addEventListener('lostpointercapture',release);
 /* Cuộn chuột: vuốt ngược chiều cuộn; mỗi lần chỉ một lệnh để không dồn ứ */
 cv.addEventListener('wheel',e=>{
  e.preventDefault();
- if(!connected||!live||wheelBusy||!e.deltaY||ptr)return;
+ if(!connected||!live||wheelBusy||!e.deltaY||ptr||M.state.mode==='look')return;
  const a=norm(e),len=Math.min(.5,Math.max(.12,Math.abs(e.deltaY)/500));
  wheelBusy=true;
  call('touch_scroll',{serial,x:a[0],y:a[1],dy:e.deltaY>0?-len:len,landscape:landscape()})
   .catch(err=>toast(T(String(err)))).finally(()=>{wheelBusy=false});
 },{passive:false});
+
+/* ── Chế độ Look: chuột khoá vào góc nhìn (lõi tính toán ở scripts/mouselook-core.js) ──
+   Click lần đầu = khoá chuột (pointer lock). Sau đó: dịch chuột = xoay camera (ngón camera), chuột trái giữ = nút bắn,
+   chuột phải giữ = nút ngắm (mỗi nút một ngón riêng), chuột giữa = Home. Esc = thả chuột (trình duyệt tự xử lý). */
+const look=LK.createLook(()=>M.state);
+const held=new Set(),isLocked=()=>document.pointerLockElement===cv;
+const lookSend=a=>{for(const o of a)tpush(o.p,[o.x,o.y])};
+function lookHud(){
+ const on=M.state.mode==='look'&&connected&&live;
+ M.hud(on?T(isLocked()?'Look mode — Esc to release':'Click the screen to lock the mouse'):null);
+ $('#phone').classList.toggle('look-lock',on&&isLocked());
+}
+/* Nhấc mọi ngón của chế độ Look (camera + bắn + ngắm); unlock=true thì thả luôn khoá chuột */
+function lookReset(unlock){
+ lookSend(look.release());
+ for(const r of held){const p=M.state[r];tpush('up',[p.x,p.y],LK.roleId(r))}
+ held.clear();
+ if(unlock&&isLocked())document.exitPointerLock();
+ lookHud();
+}
+function lookDown(e){
+ if(e.button===1){e.preventDefault();press($('.rb[data-k=home]'));return}
+ if(!isLocked()){
+  if(e.button!==0)return;
+  e.preventDefault();
+  try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>toast(T('Mouse lock is not available here')))}
+  catch(_){toast(T('Mouse lock is not available here'))}
+  return;
+ }
+ const r=LK.buttonRole(e.button);if(!r||held.has(r))return;
+ e.preventDefault();held.add(r);const p=M.state[r];tpush('down',[p.x,p.y],LK.roleId(r));
+}
+cv.addEventListener('pointerup',e=>{
+ if(M.state.mode!=='look')return;
+ const r=LK.buttonRole(e.button);if(!r||!held.has(r))return;
+ held.delete(r);const p=M.state[r];tpush('up',[p.x,p.y],LK.roleId(r));
+});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('mousemove',e=>{
+ if(!isLocked()||M.state.mode!=='look'||(!e.movementX&&!e.movementY))return;
+ const r=cv.getBoundingClientRect();
+ lookSend(look.move(e.movementX,e.movementY,r.width/r.height,performance.now()));
+});
+setInterval(()=>{if(look.down)lookSend(look.idle(performance.now()))},40);   /* chuột đứng yên → nhấc ngón camera */
+document.addEventListener('pointerlockchange',()=>{if(!isLocked())lookReset(false);else lookHud()});
+document.addEventListener('pointerlockerror',()=>toast(T('Mouse lock is not available here')));
+window.addEventListener('blur',()=>lookReset(true));
+window.addEventListener('lumir:device',()=>{if(!connected||!live)lookReset(true);else lookHud()});
+M.bind({T,mode:m=>{
+ if(m==='look'){if(ptr)release();showMarker(null,false)}
+ lookReset(true);lookHud();
+}});
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('.rb');
@@ -442,10 +504,10 @@ syncMax();
 new ResizeObserver(fit).observe($('#stage'));
 mq.addEventListener('change',applyTheme);
 /* Đổi ngôn ngữ / giao diện ở cửa sổ chính → cập nhật ngay ở đây */
-window.addEventListener('storage',e=>{if(e.key==='lumir'){loadPrefs();applyTheme();applyLang();Q.render()}});
+window.addEventListener('storage',e=>{if(e.key==='lumir'){loadPrefs();applyTheme();applyLang();Q.render();M.render();lookHud()}});
 
 async function init(){
- loadPrefs();Q.load();applyTheme();buildRail();applyLang();Q.render();
+ loadPrefs();Q.load();M.load();applyTheme();buildRail();applyLang();Q.render();M.render();lookHud();
  if(demo){serial='DEMO';setDevice({name:'Demo phone',resolution:'1080×2400',status:'connected'});setPin(pinned,false);return}
  try{const c=await call('phone_context');serial=c.serial;setDevice(c.device||{status:'disconnected'})}
  catch(e){setDevice({status:'disconnected'})}
