@@ -6,14 +6,20 @@ const C = require('../src/scripts/mouselook-core.js');
 const cfg = (o = {}) => () => ({ cam: { x: 0.7, y: 0.5 }, sens: 100, ...o });
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≉ ${b}`);
 
-test('sanitize: giá trị hỏng về mặc định, số được kẹp vào khoảng hợp lệ', () => {
+test('sanitize: giá trị hỏng về mặc định, độ nhạy được kẹp vào khoảng hợp lệ, chỉ còn mode + sens', () => {
   const d = C.sanitize(null);
-  assert.equal(d.mode, 'normal'); assert.equal(d.sens, 100);
-  const s = C.sanitize({ mode: 'look', sens: 9999, cam: { x: 5, y: -3 }, fire: 'x', aim: { x: NaN, y: 0.3 } });
-  assert.equal(s.mode, 'look'); assert.equal(s.sens, C.SENS.max);
-  assert.ok(s.cam.x <= 0.98 && s.cam.y >= 0.02);
-  assert.deepEqual(s.fire, C.DEF.fire); assert.equal(s.aim.x, C.DEF.aim.x); assert.equal(s.aim.y, 0.3);
+  assert.deepEqual(d, { mode: 'normal', sens: 100 });
+  assert.deepEqual(C.sanitize({ mode: 'look', sens: 9999, cam: { x: 1 }, fire: 1 }), { mode: 'look', sens: C.SENS.max });
+  assert.equal(C.sanitize({ sens: -5 }).sens, C.SENS.min);
   assert.equal(C.sanitize({ mode: 'weird' }).mode, 'normal');
+});
+
+test('không còn cài đặt vị trí: camera mặc định ở nửa phải, điểm chạm là tâm màn hình', () => {
+  assert.deepEqual(C.DEF.tap, { x: 0.5, y: 0.5 });
+  assert.ok(C.DEF.cam.x > 0.5 && C.DEF.cam.x < 0.9);
+  const L = C.createLook(() => ({ sens: 100 }));       /* không truyền cam → dùng mặc định */
+  const d = L.move(3, 0, 0.45, 0)[0];
+  assert.equal(d.p, 'down'); near(d.x, C.DEF.cam.x); near(d.y, C.DEF.cam.y);
 });
 
 test('lần dịch chuột đầu tiên: chạm xuống đúng điểm camera rồi trượt', () => {
@@ -81,9 +87,9 @@ test('đổi điểm camera khi đang chạy: lần chạm kế tiếp dùng đi
   near(d.x, 0.8); near(d.y, 0.3);
 });
 
-test('nút chuột: trái = bắn, phải = ngắm, giữa/khác = không; id ngón < 1000 và khác nhau', () => {
-  assert.equal(C.buttonRole(0), 'fire'); assert.equal(C.buttonRole(2), 'aim');
+test('nút chuột: trái/phải = hai ngón riêng; giữa/khác = không; id < 1000 và khác nhau', () => {
+  assert.equal(C.buttonRole(0), 'left'); assert.equal(C.buttonRole(2), 'right');
   assert.equal(C.buttonRole(1), null); assert.equal(C.buttonRole(4), null);
-  assert.ok(C.roleId('fire') < 1000 && C.roleId('aim') < 1000 && C.roleId('fire') !== C.roleId('aim'));
+  assert.ok(C.roleId('left') < 1000 && C.roleId('right') < 1000 && C.roleId('left') !== C.roleId('right'));
   assert.equal(C.roleId(null), null);
 });

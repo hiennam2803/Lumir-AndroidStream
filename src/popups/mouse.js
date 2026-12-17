@@ -1,14 +1,14 @@
 /* LUMIR · popups/mouse.js — popup "Chế độ chuột": giao diện + cài đặt (lưu localStorage 'lumir-m') + bản dịch riêng.
  *
- *   Normal : chuột = một ngón tay (nhấn = chạm, kéo = vuốt, cuộn = vuốt cuộn, chuột phải = Back, chuột giữa = Home).
- *   Look   : chuột "gắn vào góc nhìn" như game bắn súng — chuột bị khoá, dịch chuột = xoay camera; trái = bắn, phải = ngắm,
- *            Esc để thả chuột. Kết hợp với Game Key Mapping (WASD = joystick) để chơi như trên PC.
+ *   Thường : chuột = một ngón tay (nhấn = chạm, kéo = vuốt, cuộn = vuốt cuộn, chuột phải = Back, chuột giữa = Home).
+ *   Góc nhìn: chuột "dính vào màn hình" như Minecraft / game bắn súng — chuột bị khoá, dịch chuột = xoay camera,
+ *            chuột trái / phải = chạm-giữ tại tâm màn hình. Esc để thả chuột.
+ *   Phím tắt chuyển qua lại: Shift + chuột giữa (bắt ở phone.js, gọi Lumir.mouse.toggle()).
  *
  * Phần còn lại của app chỉ cần:
- *   Lumir.mouse.state            — { mode, sens, cam, fire, aim } (đối tượng sống)
+ *   Lumir.mouse.state            — { mode, sens } (đối tượng sống)
  *   Lumir.mouse.bind({T, mode})  — nối dịch + sự kiện đổi chế độ
- *   Lumir.mouse.load()/render()  — nạp/vẽ lại · .hud(text|null) — dòng nhắc trên khung điện thoại
- *   Lumir.mouse.picking / .pick(pt) — đang chọn vị trí? / nhận điểm bấm trên màn hình
+ *   Lumir.mouse.load()/render()  — nạp/vẽ lại · .hud(text|null) — dòng nhắc trên khung điện thoại · .toggle() — đổi chế độ
  *   Lumir.mouse.vi               — chuỗi dịch tiếng Việt để từ điển cửa sổ gộp vào
  */
 (() => {
@@ -20,24 +20,19 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const state = C.sanitize(null);
 const hooks = { T: k => k, mode() {} };
 const T = (...a) => hooks.T(...a);
-let picking = null, open = false;
 
 const VI = {
   'Mouse mode': 'Chế độ chuột',
   'Normal': 'Thường',
   'Look': 'Góc nhìn',
   'Mouse acts as one finger: click to tap, drag to swipe.': 'Chuột là một ngón tay: nhấn để chạm, kéo để vuốt.',
-  'Mouse is locked to the camera: move it to look around. Left click = fire, right click = aim. Press Esc to release.': 'Chuột bị khoá vào góc nhìn: dịch chuột để xoay camera. Chuột trái = bắn, chuột phải = ngắm. Nhấn Esc để thả chuột.',
+  'The mouse sticks to the screen: move it to look around. Left / right click = tap and hold at the centre. Esc releases the mouse.': 'Chuột dính vào màn hình: dịch chuột để xoay camera. Chuột trái / phải = chạm và giữ ở tâm màn hình. Esc để thả chuột.',
   'Sensitivity': 'Độ nhạy',
-  'Positions on screen': 'Vị trí trên màn hình',
-  'Camera': 'Camera',
-  'Fire': 'Bắn',
-  'Aim': 'Ngắm',
-  'Click the spot on the phone screen': 'Bấm vào điểm trên màn hình điện thoại',
-  'Pick where your finger rests to turn the camera, and where the fire / aim buttons are in the game.': 'Chọn nơi ngón tay đặt để xoay camera, và vị trí nút bắn / ngắm trong game.',
+  'Shift + middle click switches mode': 'Shift + chuột giữa để đổi chế độ',
   'Look mode — Esc to release': 'Chế độ góc nhìn — Esc để thả chuột',
   'Click the screen to lock the mouse': 'Bấm vào màn hình để khoá chuột',
-  'Position saved': 'Đã lưu vị trí',
+  'Look mode on': 'Đã bật chế độ góc nhìn',
+  'Normal mode on': 'Đã về chế độ thường',
   'Mouse lock is not available here': 'Không khoá được chuột trên hệ thống này'
 };
 
@@ -52,59 +47,31 @@ const HTML = `
   <div class="qp-c" id="mpL" hidden>
     <label><span class="qp-l"><span data-t="Sensitivity">Sensitivity</span><b id="mpSV"></b></span>
       <input type="range" id="mpS" min="${C.SENS.min}" max="${C.SENS.max}" step="5"></label>
-    <div class="qp-f">
-      <span class="qp-l"><span data-t="Positions on screen">Positions on screen</span></span>
-      <div class="mp-pos" id="mpPos" role="group" aria-label="Positions on screen">
-        <button data-p="cam" data-t="Camera">Camera</button><button data-p="fire" data-t="Fire">Fire</button><button data-p="aim" data-t="Aim">Aim</button>
-      </div>
-      <div class="qp-d" id="mpPN"></div>
-    </div>
   </div>
+  <div class="mp-key"><kbd>Shift</kbd><i>+</i><kbd>●</kbd><span data-t="Shift + middle click switches mode">Shift + middle click switches mode</span></div>
 </div>`;
 if (!document.getElementById('mp')) document.body.insertAdjacentHTML('beforeend', HTML);
 
 function load() { try { Object.assign(state, C.sanitize(JSON.parse(localStorage.getItem('lumir-m') || '{}'))); } catch (_) {} }
 function save() { try { localStorage.setItem('lumir-m', JSON.stringify(state)); } catch (_) {} }
 
-/* Ba vòng đánh dấu vị trí trên màn hình điện thoại: chỉ hiện khi popup đang mở ở chế độ Look */
-const PT = { cam: 'Camera', fire: 'Fire', aim: 'Aim' };
-function drawPts() {
-  const ph = $('#phone'); if (!ph) return;
-  let box = $('#lkPts'); if (!box) { box = document.createElement('div'); box.id = 'lkPts'; ph.appendChild(box); }
-  const vis = state.mode === 'look' && open;
-  box.hidden = !vis;
-  box.innerHTML = vis ? Object.keys(PT).map(k => `<i class="lk-pt lk-${k}${picking === k ? ' pick' : ''}" style="left:${state[k].x * 100}%;top:${state[k].y * 100}%">${T(PT[k])}</i>`).join('') : '';
-}
 function render() {
   const look = state.mode === 'look';
   $$('#mpSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === state.mode));
-  $('#mpD').textContent = T(look ? 'Mouse is locked to the camera: move it to look around. Left click = fire, right click = aim. Press Esc to release.' : 'Mouse acts as one finger: click to tap, drag to swipe.');
+  $('#mpD').textContent = T(look ? 'The mouse sticks to the screen: move it to look around. Left / right click = tap and hold at the centre. Esc releases the mouse.' : 'Mouse acts as one finger: click to tap, drag to swipe.');
   $('#mpL').hidden = !look;
   $('#mpS').value = state.sens; $('#mpSV').textContent = state.sens + '%';
-  $$('#mpPos button').forEach(b => b.classList.toggle('on', b.dataset.p === picking));
-  $('#mpPN').textContent = picking ? T('Click the spot on the phone screen') : T('Pick where your finger rests to turn the camera, and where the fire / aim buttons are in the game.');
   const rb = $('.rb[data-t=mouse]'); if (rb) rb.classList.toggle('lk', look);
-  drawPts();
 }
 function setMode(m) {
   if (m === state.mode) return;
-  state.mode = m; picking = null; save(); render(); hooks.mode(m);
+  state.mode = m; save(); render(); hooks.mode(m);
 }
+const toggle = () => { setMode(state.mode === 'look' ? 'normal' : 'look'); return state.mode; };
 
 $('#mpSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
 $('#mpS').addEventListener('input', e => { state.sens = +e.target.value; $('#mpSV').textContent = state.sens + '%'; });
 $('#mpS').addEventListener('change', save);
-$('#mpPos').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  picking = picking === b.dataset.p ? null : b.dataset.p; render();
-});
-
-/* Nhận điểm bấm trên màn hình điện thoại (phone.js gọi khi đang chọn vị trí). Trả true nếu đã dùng điểm đó. */
-function pick(pt) {
-  if (!picking) return false;
-  state[picking] = C.sanitize({ [picking]: { x: pt[0], y: pt[1] } })[picking];
-  picking = null; save(); render(); return true;
-}
 
 /* Dòng nhắc nhỏ trên đầu khung điện thoại */
 function hud(text) {
@@ -113,8 +80,6 @@ function hud(text) {
   h.hidden = !text; h.textContent = text || '';
 }
 
-/* outside:false — bấm lên màn hình điện thoại để chọn vị trí không được làm popup đóng */
-L.popups.register({ id: 'mouse', el: '#mp', button: 'mouse', handle: '.qp-h', persist: 'mp', outside: false,
-  onShow() { open = true; drawPts(); }, onHide() { open = false; picking = null; render(); } });
-L.mouse = { state, vi: VI, load, render, hud, pick, setMode, bind(h) { Object.assign(hooks, h); }, get picking() { return picking; } };
+L.popups.register({ id: 'mouse', el: '#mp', button: 'mouse', handle: '.qp-h', persist: 'mp', outside: true });
+L.mouse = { state, vi: VI, load, render, hud, setMode, toggle, bind(h) { Object.assign(hooks, h); } };
 })();

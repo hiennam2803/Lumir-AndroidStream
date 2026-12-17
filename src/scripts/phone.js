@@ -1,7 +1,7 @@
 /* Cửa sổ điện thoại nổi: khung màn hình + thanh điều hướng dọc bên phải.
    - Nút Back/Home/Recents/âm lượng/nguồn gửi phím thật tới điện thoại (adb input keyevent).
    - Chuột trên khung hình = cảm ứng (chạm / nhấn giữ / vuốt / cuộn), gửi qua send_touch.
-   - Chế độ chuột Look (popups/mouse.js + scripts/mouselook-core.js): chuột khoá vào góc nhìn như game bắn súng.
+   - Chế độ chuột Góc nhìn (popups/mouse.js + scripts/mouselook-core.js): chuột dính vào màn hình như Minecraft / game bắn súng; Shift + chuột giữa để đổi chế độ.
    - Ngoài Tauri (mở bằng trình duyệt) chạy chế độ demo để xem bố cục. */
 (()=>{
 'use strict';
@@ -315,7 +315,7 @@ function release(e){
  ptr=null;showMarker(null,false);tpush('up',pt);
 }
 cv.addEventListener('pointerdown',e=>{
- if(M.picking&&e.button===0){e.preventDefault();if(M.pick(norm(e)))toast(T('Position saved'));return}   /* đang chọn vị trí camera/bắn/ngắm */
+ if(e.button===1&&e.shiftKey){e.preventDefault();lookToggle(e);return}   /* Shift + chuột giữa: đổi Thường ↔ Góc nhìn (kể cả khi chuột đang bị khoá) */
  if(!connected||!live)return;
  if(M.state.mode==='look'){lookDown(e);return}
  if(e.button===2){press($('.rb[data-k=back]'));return}
@@ -342,41 +342,45 @@ cv.addEventListener('wheel',e=>{
   .catch(err=>toast(T(String(err)))).finally(()=>{wheelBusy=false});
 },{passive:false});
 
-/* ── Chế độ Look: chuột khoá vào góc nhìn (lõi tính toán ở scripts/mouselook-core.js) ──
-   Click lần đầu = khoá chuột (pointer lock). Sau đó: dịch chuột = xoay camera (ngón camera), chuột trái giữ = nút bắn,
-   chuột phải giữ = nút ngắm (mỗi nút một ngón riêng), chuột giữa = Home. Esc = thả chuột (trình duyệt tự xử lý). */
-const look=LK.createLook(()=>M.state);
+/* ── Chế độ Góc nhìn: chuột dính vào màn hình (lõi tính toán ở scripts/mouselook-core.js) ──
+   Shift + chuột giữa = bật/tắt chế độ và khoá chuột ngay (pointer lock). Khi khoá: dịch chuột = xoay camera (một ngón),
+   chuột trái / phải giữ = chạm-giữ tại tâm màn hình (mỗi nút một ngón riêng; đập/đặt khối, bắn...), chuột giữa = Home.
+   Esc = thả chuột (trình duyệt tự xử lý); bấm vào màn hình để khoá lại. */
+const look=LK.createLook(()=>({sens:M.state.sens}));
 const held=new Set(),isLocked=()=>document.pointerLockElement===cv;
 const lookSend=a=>{for(const o of a)tpush(o.p,[o.x,o.y])};
+const lockFail=()=>toast(T('Mouse lock is not available here'));
+function lockMouse(){
+ try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(lockFail)}catch(_){lockFail()}
+}
 function lookHud(){
  const on=M.state.mode==='look'&&connected&&live;
  M.hud(on?T(isLocked()?'Look mode — Esc to release':'Click the screen to lock the mouse'):null);
  $('#phone').classList.toggle('look-lock',on&&isLocked());
 }
-/* Nhấc mọi ngón của chế độ Look (camera + bắn + ngắm); unlock=true thì thả luôn khoá chuột */
+/* Nhấc mọi ngón của chế độ Góc nhìn (camera + chuột trái + chuột phải); unlock=true thì thả luôn khoá chuột */
 function lookReset(unlock){
  lookSend(look.release());
- for(const r of held){const p=M.state[r];tpush('up',[p.x,p.y],LK.roleId(r))}
+ for(const r of held)tpush('up',[LK.DEF.tap.x,LK.DEF.tap.y],LK.roleId(r));
  held.clear();
  if(unlock&&isLocked())document.exitPointerLock();
  lookHud();
 }
+function lookToggle(e){
+ const m=M.toggle();            /* mode hook bên dưới nhấc ngón + cập nhật HUD */
+ toast(T(m==='look'?'Look mode on':'Normal mode on'));
+ if(m==='look'&&connected&&live&&!isLocked())lockMouse();   /* cú bấm này là thao tác người dùng nên được phép khoá */
+}
 function lookDown(e){
  if(e.button===1){e.preventDefault();press($('.rb[data-k=home]'));return}
- if(!isLocked()){
-  if(e.button!==0)return;
-  e.preventDefault();
-  try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>toast(T('Mouse lock is not available here')))}
-  catch(_){toast(T('Mouse lock is not available here'))}
-  return;
- }
+ if(!isLocked()){if(e.button===0){e.preventDefault();lockMouse()}return}
  const r=LK.buttonRole(e.button);if(!r||held.has(r))return;
- e.preventDefault();held.add(r);const p=M.state[r];tpush('down',[p.x,p.y],LK.roleId(r));
+ e.preventDefault();held.add(r);tpush('down',[LK.DEF.tap.x,LK.DEF.tap.y],LK.roleId(r));
 }
 cv.addEventListener('pointerup',e=>{
  if(M.state.mode!=='look')return;
  const r=LK.buttonRole(e.button);if(!r||!held.has(r))return;
- held.delete(r);const p=M.state[r];tpush('up',[p.x,p.y],LK.roleId(r));
+ held.delete(r);tpush('up',[LK.DEF.tap.x,LK.DEF.tap.y],LK.roleId(r));
 });
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('mousemove',e=>{
@@ -386,12 +390,12 @@ document.addEventListener('mousemove',e=>{
 });
 setInterval(()=>{if(look.down)lookSend(look.idle(performance.now()))},40);   /* chuột đứng yên → nhấc ngón camera */
 document.addEventListener('pointerlockchange',()=>{if(!isLocked())lookReset(false);else lookHud()});
-document.addEventListener('pointerlockerror',()=>toast(T('Mouse lock is not available here')));
+document.addEventListener('pointerlockerror',lockFail);
 window.addEventListener('blur',()=>lookReset(true));
 window.addEventListener('lumir:device',()=>{if(!connected||!live)lookReset(true);else lookHud()});
 M.bind({T,mode:m=>{
  if(m==='look'){if(ptr)release();showMarker(null,false)}
- lookReset(true);lookHud();
+ lookReset(m!=='look');lookHud();   /* rời Góc nhìn → thả khoá chuột; vào Góc nhìn → giữ khoá nếu vừa xin */
 }});
 
 document.addEventListener('click',e=>{

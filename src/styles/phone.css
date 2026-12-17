@@ -158,16 +158,10 @@ html.is-max body{border-radius:0;border-color:transparent}
 .qp-c input[type=range]{width:100%;accent-color:var(--ac);cursor:pointer}
 
 /* ── Chế độ chuột Look: nút chọn vị trí, vòng đánh dấu trên màn hình, dòng nhắc ── */
-.mp-pos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.mp-pos button{height:30px;border-radius:9px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:12px;font-weight:500;cursor:pointer;transition:background var(--t),border-color var(--t),color var(--t)}
-.mp-pos button:hover{background:var(--s3);border-color:var(--bh)}
-.mp-pos button.on{color:var(--ac);font-weight:650;border-color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,var(--s2))}
-#lkPts{position:absolute;inset:0;z-index:2;pointer-events:none}
-#lkPts[hidden]{display:none}
-.lk-pt{--c:var(--ac);position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;border-radius:50%;border:2px dashed var(--c);
-  background:color-mix(in srgb,var(--c) 18%,transparent);color:#fff;font:700 9.5px/1 Inter,system-ui,sans-serif;font-style:normal;text-shadow:0 1px 3px #000;letter-spacing:.02em}
-.lk-fire{--c:#FF6B5E}.lk-aim{--c:#F0BE5A}
-.lk-pt.pick{border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent);animation:bl 1.2s infinite ease-in-out both}
+.mp-key{display:flex;align-items:center;gap:6px;padding-top:2px;font-size:11.5px;color:var(--tx2)}
+.mp-key kbd{min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;background:var(--s2);border:1px solid var(--bh);border-bottom-width:2px;color:var(--tx);font:600 10.5px Inter,system-ui,sans-serif}
+.mp-key i{font-style:normal;color:var(--tx3)}
+.mp-key span{margin-left:4px}
 .lk-hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 20px);padding:6px 13px;border-radius:99px;
   background:color-mix(in srgb,var(--s1) 88%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,var(--bd));box-shadow:var(--sh1);
   color:var(--tx);font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
