@@ -152,6 +152,6 @@ window.LumirPerf={
 };
 $('perfExport')?.addEventListener('click',csv);
 $('perfClose')?.addEventListener('click',()=>toggle(false));
-if(popups())popups().register({id:'performance',el:'#perfPanel',button:'perf',handle:'.perf-head',grip:'sticky',persist:'perf',onShow:fpsTick});
+if(popups())popups().register({id:'performance',el:'#perfPanel',button:'perf',handle:'.perf-head',grip:'sticky',persist:'perf',peek:'ghost',onShow:fpsTick});
 setInterval(fpsTick,1000);
 })();

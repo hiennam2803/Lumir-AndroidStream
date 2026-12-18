@@ -609,7 +609,11 @@ function build() {
 }
 
 engine = new C.Engine({ send, geom, onExhausted: () => toast(T('Too many keys held (max 9)')) });
-window.LumirKeymap = { get on() { return mode !== 'off'; }, get editing() { return mode === 'edit'; }, get mode() { return mode; }, set: setOn, toggle, key, release: releaseEverything };
+/* Cho chế độ chuột Góc nhìn (con lăn đổi ô vật phẩm): has = phím này đang gán nút và đang chơi?  tap = nhấn-thả phím đó một lần
+   (engine tự giữ ngón tối thiểu MIN_HOLD nên game kịp nhận). */
+const has = code => mode === 'play' && engine.has(code);
+function tap(code) { if (!has(code)) return false; engine.keyDown(code); engine.keyUp(code); return true; }
+window.LumirKeymap = { get on() { return mode !== 'off'; }, get editing() { return mode === 'edit'; }, get mode() { return mode; }, set: setOn, toggle, key, release: releaseEverything, has, tap };
 build();
 loadStore().then(() => renderHud());
 })();

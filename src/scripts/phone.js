@@ -315,7 +315,7 @@ function release(e){
  ptr=null;showMarker(null,false);tpush('up',pt);
 }
 cv.addEventListener('pointerdown',e=>{
- if(e.button===1&&e.shiftKey){e.preventDefault();lookToggle(e);return}   /* Shift + chuột giữa: đổi Thường ↔ Góc nhìn (kể cả khi chuột đang bị khoá) */
+ if(e.button===1&&(e.shiftKey||e.ctrlKey)){e.preventDefault();lookToggle(e);return}   /* Shift hoặc Ctrl + chuột giữa: đổi Thường ↔ Góc nhìn (kể cả khi chuột đang bị khoá) */
  if(!connected||!live)return;
  if(M.state.mode==='look'){lookDown(e);return}
  if(e.button===2){press($('.rb[data-k=back]'));return}
@@ -335,7 +335,8 @@ cv.addEventListener('lostpointercapture',release);
 /* Cuộn chuột: vuốt ngược chiều cuộn; mỗi lần chỉ một lệnh để không dồn ứ */
 cv.addEventListener('wheel',e=>{
  e.preventDefault();
- if(!connected||!live||wheelBusy||!e.deltaY||ptr||M.state.mode==='look')return;
+ if(M.state.mode==='look'){if(connected&&live)hotbarWheel(e.deltaY);return}   /* chế độ Góc nhìn: con lăn = đổi ô vật phẩm */
+ if(!connected||!live||wheelBusy||!e.deltaY||ptr)return;
  const a=norm(e),len=Math.min(.5,Math.max(.12,Math.abs(e.deltaY)/500));
  wheelBusy=true;
  call('touch_scroll',{serial,x:a[0],y:a[1],dy:e.deltaY>0?-len:len,landscape:landscape()})
@@ -348,6 +349,7 @@ cv.addEventListener('wheel',e=>{
    Esc = thả chuột (trình duyệt tự xử lý); bấm vào màn hình để khoá lại. */
 const look=LK.createLook(()=>({sens:M.state.sens}));
 const held=new Set(),isLocked=()=>document.pointerLockElement===cv;
+let lockSeen=false;   /* đã từng khoá được chuột trong lần vào Góc nhìn này → mất khoá sau đó (Esc, Alt-Tab, F11...) = người dùng muốn thoát */
 const lookSend=a=>{for(const o of a)tpush(o.p,[o.x,o.y])};
 const lockFail=()=>toast(T('Mouse lock is not available here'));
 function lockMouse(){
@@ -355,7 +357,7 @@ function lockMouse(){
 }
 function lookHud(){
  const on=M.state.mode==='look'&&connected&&live;
- M.hud(on?T(isLocked()?'Look mode — Esc to release':'Click the screen to lock the mouse'):null);
+ M.hud(on?T(isLocked()?'Look mode — Esc for normal mouse':'Click the screen to lock the mouse'):null);
  $('#phone').classList.toggle('look-lock',on&&isLocked());
 }
 /* Nhấc mọi ngón của chế độ Góc nhìn (camera + chuột trái + chuột phải); unlock=true thì thả luôn khoá chuột */
@@ -389,12 +391,29 @@ document.addEventListener('mousemove',e=>{
  lookSend(look.move(e.movementX,e.movementY,r.width/r.height,performance.now()));
 });
 setInterval(()=>{if(look.down)lookSend(look.idle(performance.now()))},40);   /* chuột đứng yên → nhấc ngón camera */
-document.addEventListener('pointerlockchange',()=>{if(!isLocked())lookReset(false);else lookHud()});
-document.addEventListener('pointerlockerror',lockFail);
+/* Khoá được chuột → đóng popup chuột cho khỏi che màn hình. Mất khoá sau khi đã khoá được (Esc...) → về chế độ Thường luôn,
+   để con trỏ và thao tác chạm trở lại bình thường (không còn kẹt ở Góc nhìn phải mở cài đặt mới thoát được). */
+document.addEventListener('pointerlockchange',()=>{
+ if(isLocked()){lockSeen=true;lookHud();Lumir.popups.close('mouse');return}
+ lookReset(false);
+ if(lockSeen&&M.state.mode==='look'){lockSeen=false;M.setMode('normal');toast(T('Normal mode on'))}
+});
+document.addEventListener('pointerlockerror',()=>{lockFail();if(M.state.mode==='look'&&!lockSeen)M.setMode('normal')});   /* không khoá được thì đừng kẹt ở Góc nhìn */
 window.addEventListener('blur',()=>lookReset(true));
 window.addEventListener('lumir:device',()=>{if(!connected||!live)lookReset(true);else lookHud()});
+/* Con lăn = đổi ô vật phẩm (hotbar) như PC: mỗi nấc bấm phím số kế tiếp/trước đã gán trong Game Key Mapping (Digit1..9).
+   Ô hiện tại theo dõi qua các phím số thật bấm (mặc định ô 1, như Minecraft). */
+const wheel=LK.createWheel();let slot=1,wheelHint=false;
+window.addEventListener('keydown',e=>{if(/^Digit[1-9]$/.test(e.code)&&!e.repeat)slot=+e.code[5]},true);
+function hotbarWheel(dy){
+ const s=wheel.feed(dy);if(!s)return;
+ const k=KMAP(),n=k&&k.has?LK.nextSlot(slot,s,i=>k.has('Digit'+i)):null;
+ if(n==null){if(!wheelHint){wheelHint=true;toast(T('Scroll wheel needs Game Key Mapping on, with keys 1–9 set on the hotbar slots'))}return}
+ slot=n;k.tap('Digit'+n);
+}
 M.bind({T,mode:m=>{
  if(m==='look'){if(ptr)release();showMarker(null,false)}
+ wheel.reset();wheelHint=false;lockSeen=false;
  lookReset(m!=='look');lookHud();   /* rời Góc nhìn → thả khoá chuột; vào Góc nhìn → giữ khoá nếu vừa xin */
 }});
 

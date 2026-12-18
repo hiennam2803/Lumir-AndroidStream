@@ -9,6 +9,7 @@
  *     handle: '.qp-h',          // vùng kéo di chuyển (bỏ qua nếu move:false)
  *     outside: true,            // bấm ra ngoài thì đóng
  *     esc: true,                // phím Esc đóng popup (mỗi lần Esc đóng popup mở sau cùng)
+ *     peek: 'collapse',         // rời chuột thì tự thu gọn: 'collapse' (mặc định) | 'ghost' (mờ + xuyên chuột) | false (luôn hiện)
  *     onShow() {}, onHide() {}, // móc khi mở / đóng
  *   });
  *
@@ -30,8 +31,28 @@ function elOf(p) {
 }
 function decorate(p) {
   p.decorated = true;
+  if (!p.def.external && p.def.peek !== false) peek(p.el, p.def.peek || 'collapse');
   if (p.def.move === false && p.def.zoom === false) return;
   if (L.popups.base) L.popups.base.attach(p.el, { id: p.def.persist || p.def.id, handle: p.def.handle, move: p.def.move, grip: p.def.grip });
+}
+/* ── "Peek": popup tự lùi ra khỏi tầm nhìn khi con trỏ rời đi, để không che màn hình game ──
+ *   mode 'collapse' : chỉ còn thanh tiêu đề nhỏ (popup cài đặt: xem hiệu quả ngay trên màn hình khi chỉnh)
+ *   mode 'ghost'    : mờ đi và cho chuột xuyên qua, trừ phần tiêu đề (bảng theo dõi số liệu: vẫn đọc được số)
+ *   Con trỏ vào lại (hoặc phím Tab đưa tiêu điểm vào) → hiện đầy đủ ngay. Mới mở có ~2,5 s để người dùng kịp di chuột tới.
+ *   Không thu khi chuột còn đang nằm trong popup (kể cả đang kéo thanh trượt) hoặc đang thao tác bằng bàn phím. */
+const PEEK_AWAY_MS = 450, PEEK_GRACE_MS = 2500;
+function peek(el, mode = 'collapse') {
+  if (!el || el._peek) return;
+  el._peek = true; el.dataset.peek = mode;
+  let t = 0;
+  const solid = () => { clearTimeout(t); el.classList.remove('away'); };
+  const arm = ms => { clearTimeout(t); t = setTimeout(() => { if (el.hidden || el.matches(':hover') || el.querySelector(':focus-visible')) return; el.classList.add('away'); }, ms); };
+  el.addEventListener('pointerenter', solid);
+  el.addEventListener('pointerleave', () => arm(PEEK_AWAY_MS));
+  el.addEventListener('focusin', e => { if (e.target.matches && e.target.matches(':focus-visible')) solid(); });
+  el.addEventListener('focusout', () => arm(PEEK_AWAY_MS));
+  new MutationObserver(() => { if (el.hidden) { clearTimeout(t); el.classList.remove('away'); } else { solid(); arm(PEEK_GRACE_MS); } }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  if (!el.hidden) arm(PEEK_GRACE_MS);
 }
 function railBtn(p) { return p.def.button ? q(`.rb[data-t="${p.def.button}"]`) : null; }
 function syncBtn(p) { const b = railBtn(p); if (b) { b.classList.toggle('on', p.open); b.setAttribute('aria-pressed', String(p.open)); } }
@@ -83,5 +104,5 @@ document.addEventListener('click', e => {
   }
 });
 
-L.popups = Object.assign(L.popups || {}, { register, open: id => set(id, true), close: id => set(id, false), toggle: id => set(id, !isOpen(id)), isOpen, owns, closeTop, relabel });
+L.popups = Object.assign(L.popups || {}, { register, open: id => set(id, true), close: id => set(id, false), toggle: id => set(id, !isOpen(id)), isOpen, owns, closeTop, relabel, peek });
 })();
